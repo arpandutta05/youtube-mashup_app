@@ -23,15 +23,14 @@ export default function MashupPage() {
       document.head.appendChild(meta);
     }
 
-    // Load the mashup script dynamically
-    const script = document.createElement('script');
-    script.src = '/mashup.js';
-    script.async = true;
-    document.body.appendChild(script);
-
-    return () => {
-      // Don't remove the script on cleanup - it needs to stay loaded
-    };
+    // Load the mashup script dynamically (only once)
+    if (!window.__MASHUP_SCRIPT_LOADED__) {
+      window.__MASHUP_SCRIPT_LOADED__ = true;
+      const script = document.createElement('script');
+      script.src = '/mashup.js';
+      script.async = true;
+      document.body.appendChild(script);
+    }
   }, []);
 
   return (

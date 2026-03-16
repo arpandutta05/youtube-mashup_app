@@ -1,6 +1,15 @@
 // YouTube Mashup DJ - Complete Implementation with YouTube API
 // Pure JavaScript - All drum and mixing features working
 
+// Guard against multiple loads
+if (window.__MASHUP_APP_LOADED__) {
+  console.log('[v0] Mashup app already loaded, skipping reinit');
+} else {
+  window.__MASHUP_APP_LOADED__ = true;
+
+// Immediately Invoked Function Expression to avoid global namespace pollution
+(function() {
+
 // Constants
 const DRUM_SOUNDS = {
   Q: { name: 'Kick', sound: 'kick', color: '#FF6B6B', key: 'Q' },
@@ -518,3 +527,7 @@ if (typeof window !== 'undefined') {
     initializeApp();
   }
 }
+
+})(); // Close IIFE
+
+} // Close guard against multiple loads
