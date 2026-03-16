@@ -66,6 +66,7 @@ export default function MashupPage() {
                 id="videoUrlInput" 
                 placeholder="Paste YouTube video URL (e.g., https://www.youtube.com/watch?v=...)" 
                 className="video-input"
+                defaultValue=""
               />
               <button id="addVideoBtn" className="add-video-btn">
                 <span>+</span> Add Video
@@ -122,7 +123,7 @@ export default function MashupPage() {
                   id="masterVolumeSlider" 
                   min="0" 
                   max="100" 
-                  value="80" 
+                  defaultValue="80" 
                   className="slider"
                 />
               </div>
@@ -140,7 +141,7 @@ export default function MashupPage() {
                   id="crossfadeSlider" 
                   min="0" 
                   max="100" 
-                  value="50" 
+                  defaultValue="50" 
                   className="slider crossfade-slider"
                 />
               </div>
@@ -174,7 +175,7 @@ export default function MashupPage() {
                       id="delayTimeSlider" 
                       min="50" 
                       max="500" 
-                      value="200" 
+                      defaultValue="200" 
                       step="10" 
                       className="slider"
                     />
@@ -193,7 +194,7 @@ export default function MashupPage() {
                       id="delayFeedbackSlider" 
                       min="0" 
                       max="0.8" 
-                      value="0.4" 
+                      defaultValue="0.4" 
                       step="0.05" 
                       className="slider"
                     />
@@ -212,7 +213,7 @@ export default function MashupPage() {
                       id="delayMixSlider" 
                       min="0" 
                       max="100" 
-                      value="30" 
+                      defaultValue="30" 
                       className="slider"
                     />
                   </div>

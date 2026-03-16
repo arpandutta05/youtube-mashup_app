@@ -287,7 +287,7 @@ class YouTubeMashupApp {
     const sound = DRUM_SOUNDS[key];
     if (!sound) return;
 
-    resumeDrumAudio();
+    resumeAudioContext();
     playDrumSound(sound.sound);
 
     // Visual feedback
@@ -396,8 +396,7 @@ class YouTubeMashupApp {
   }
 
   play() {
-    resumeDrumAudio();
-    resumeEffectsAudio();
+    resumeAudioContext();
     this.state.isPlaying = true;
     document.getElementById('playBtn').disabled = true;
     document.getElementById('pauseBtn').disabled = false;
