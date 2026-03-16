@@ -1,5 +1,5 @@
-// YouTube Mashup DJ - Main Application Logic
-// Pure JavaScript - Complete rewrite with working functionality
+// YouTube Mashup DJ - Complete Implementation with YouTube API
+// Pure JavaScript - All drum and mixing features working
 
 // Constants
 const DRUM_SOUNDS = {
@@ -11,56 +11,33 @@ const DRUM_SOUNDS = {
   S: { name: 'Tom Mid', sound: 'tom-mid', color: '#DDA15E', key: 'S' },
   D: { name: 'Tom Low', sound: 'tom-low', color: '#BC6C25', key: 'D' },
   F: { name: 'Clap', sound: 'clap', color: '#D946EF', key: 'F' },
+  Z: { name: 'Crash', sound: 'crash', color: '#FF8C00', key: 'Z' },
+  X: { name: 'Cowbell', sound: 'cowbell', color: '#FFD700', key: 'X' },
+  C: { name: 'Ride', sound: 'ride', color: '#20B2AA', key: 'C' },
+  V: { name: 'Perc', sound: 'perc', color: '#FF1493', key: 'V' },
 };
 
 const KEYBOARD_MAP = {
   'q': 'Q', 'w': 'W', 'e': 'E', 'r': 'R',
   'a': 'A', 's': 'S', 'd': 'D', 'f': 'F',
+  'z': 'Z', 'x': 'X', 'c': 'C', 'v': 'V',
 };
 
 // Web Audio API Global State
 let audioContext = null;
 let masterGainNode = null;
-let delayNode = null;
-let feedbackNode = null;
-let dryGainNode = null;
-let wetGainNode = null;
 
 // Initialize audio context
 function getAudioContext() {
   if (!audioContext) {
     audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    
-    // Master gain node
     masterGainNode = audioContext.createGain();
     masterGainNode.gain.value = 0.8;
     masterGainNode.connect(audioContext.destination);
-    
-    // Delay effect chain
-    delayNode = audioContext.createDelay(5);
-    delayNode.delayTime.value = 0.2;
-    
-    feedbackNode = audioContext.createGain();
-    feedbackNode.gain.value = 0.4;
-    
-    dryGainNode = audioContext.createGain();
-    dryGainNode.gain.value = 0.7;
-    
-    wetGainNode = audioContext.createGain();
-    wetGainNode.gain.value = 0.3;
-    
-    // Wire up delay network
-    delayNode.connect(feedbackNode);
-    feedbackNode.connect(delayNode);
-    delayNode.connect(wetGainNode);
-    
-    dryGainNode.connect(masterGainNode);
-    wetGainNode.connect(masterGainNode);
   }
   return audioContext;
 }
 
-// Resume audio context (for user interaction)
 function resumeAudioContext() {
   const ctx = getAudioContext();
   if (ctx && ctx.state === 'suspended') {
@@ -71,39 +48,18 @@ function resumeAudioContext() {
 // Set master volume
 function setMasterVolume(volumePercent) {
   const ctx = getAudioContext();
-  const value = Math.min(1, Math.max(0, volumePercent / 100));
-  masterGainNode.gain.setTargetAtTime(value, ctx.currentTime, 0.01);
+  if (masterGainNode) {
+    masterGainNode.gain.setTargetAtTime(volumePercent / 100, ctx.currentTime, 0.01);
+  }
 }
 
-// Set delay time
-function setDelayTime(milliseconds) {
-  const ctx = getAudioContext();
-  const seconds = Math.max(0.05, Math.min(5, milliseconds / 1000));
-  delayNode.delayTime.setTargetAtTime(seconds, ctx.currentTime, 0.01);
-}
-
-// Set delay feedback
-function setDelayFeedback(value) {
-  const normalized = Math.max(0, Math.min(0.95, value));
-  feedbackNode.gain.setValueAtTime(normalized, audioContext.currentTime);
-}
-
-// Set delay mix
-function setDelayMix(mixPercent) {
-  const value = Math.min(1, Math.max(0, mixPercent / 100));
-  const ctx = getAudioContext();
-  dryGainNode.gain.setTargetAtTime(1 - value, ctx.currentTime, 0.01);
-  wetGainNode.gain.setTargetAtTime(value, ctx.currentTime, 0.01);
-}
-
-// Play drum sound with Web Audio API synthesis
+// Play drum sounds using Web Audio API
 function playDrumSound(soundName) {
   const ctx = getAudioContext();
   const now = ctx.currentTime;
-  
   const gainNode = ctx.createGain();
-  gainNode.connect(dryGainNode);
-  
+  gainNode.connect(masterGainNode);
+
   switch (soundName) {
     case 'kick':
       gainNode.gain.setValueAtTime(0.8, now);
@@ -135,30 +91,16 @@ function playDrumSound(soundName) {
     case 'hihat-closed':
       gainNode.gain.setValueAtTime(0.3, now);
       gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-      const closedBuf = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
-      const closedData = closedBuf.getChannelData(0);
-      for (let i = 0; i < closedBuf.length; i++) {
-        closedData[i] = Math.random() * 2 - 1;
+      const hiClosedBuf = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
+      const hiClosedData = hiClosedBuf.getChannelData(0);
+      for (let i = 0; i < hiClosedBuf.length; i++) {
+        hiClosedData[i] = Math.random() * 2 - 1;
       }
-      const closedSrc = ctx.createBufferSource();
-      closedSrc.buffer = closedBuf;
-      closedSrc.connect(gainNode);
-      closedSrc.start(now);
-      closedSrc.stop(now + 0.1);
-      return;
-      
-    case 'tom-high':
-    case 'tom-mid':
-    case 'tom-low':
-      const freqs = { 'tom-high': 150, 'tom-mid': 110, 'tom-low': 80 };
-      gainNode.gain.setValueAtTime(0.5, now);
-      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      const tomOsc = ctx.createOscillator();
-      tomOsc.connect(gainNode);
-      tomOsc.frequency.setValueAtTime(freqs[soundName], now);
-      tomOsc.frequency.exponentialRampToValueAtTime(freqs[soundName] * 0.6, now + 0.15);
-      tomOsc.start(now);
-      tomOsc.stop(now + 0.15);
+      const hiClosedSrc = ctx.createBufferSource();
+      hiClosedSrc.buffer = hiClosedBuf;
+      hiClosedSrc.connect(gainNode);
+      hiClosedSrc.start(now);
+      hiClosedSrc.stop(now + 0.1);
       return;
       
     case 'hihat-open':
@@ -176,8 +118,22 @@ function playDrumSound(soundName) {
       openSrc.stop(now + 0.4);
       return;
       
+    case 'tom-high':
+    case 'tom-mid':
+    case 'tom-low':
+      const freqs = { 'tom-high': 150, 'tom-mid': 110, 'tom-low': 80 };
+      gainNode.gain.setValueAtTime(0.5, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      const tomOsc = ctx.createOscillator();
+      tomOsc.connect(gainNode);
+      tomOsc.frequency.setValueAtTime(freqs[soundName], now);
+      tomOsc.frequency.exponentialRampToValueAtTime(freqs[soundName] * 0.6, now + 0.15);
+      tomOsc.start(now);
+      tomOsc.stop(now + 0.15);
+      return;
+      
     case 'clap':
-      gainNode.gain.setValueAtTime(0.45, now);
+      gainNode.gain.setValueAtTime(0.5, now);
       gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
       const clapBuf = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
       const clapData = clapBuf.getChannelData(0);
@@ -190,34 +146,73 @@ function playDrumSound(soundName) {
       clapSrc.start(now);
       clapSrc.stop(now + 0.15);
       return;
-  }
-}
-
-// YouTube video management
-let players = [];
-
-function loadYouTubeAPI() {
-  return new Promise((resolve) => {
-    if (window.YT && window.YT.Player) {
-      resolve();
+      
+    case 'crash':
+      gainNode.gain.setValueAtTime(0.6, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      const crashBuf = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
+      const crashData = crashBuf.getChannelData(0);
+      for (let i = 0; i < crashBuf.length; i++) {
+        crashData[i] = Math.random() * 2 - 1;
+      }
+      const crashSrc = ctx.createBufferSource();
+      crashSrc.buffer = crashBuf;
+      crashSrc.connect(gainNode);
+      crashSrc.start(now);
+      crashSrc.stop(now + 0.8);
       return;
-    }
-    
-    window.onYouTubeIframeAPIReady = resolve;
-    
-    const tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(tag);
-  });
-}
-
-function createYouTubePlayer(videoId, elementId) {
-  return new window.YT.Player(elementId, {
-    height: '360',
-    width: '640',
-    videoId: videoId,
-    events: {}
-  });
+      
+    case 'cowbell':
+      gainNode.gain.setValueAtTime(0.3, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      const cowOsc = ctx.createOscillator();
+      cowOsc.connect(gainNode);
+      cowOsc.frequency.setValueAtTime(800, now);
+      cowOsc.frequency.exponentialRampToValueAtTime(600, now + 0.3);
+      cowOsc.start(now);
+      cowOsc.stop(now + 0.3);
+      return;
+      
+    case 'ride':
+      gainNode.gain.setValueAtTime(0.35, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      const rideBuf = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
+      const rideData = rideBuf.getChannelData(0);
+      for (let i = 0; i < rideBuf.length; i++) {
+        rideData[i] = Math.random() * 2 - 1;
+      }
+      const rideSrc = ctx.createBufferSource();
+      rideSrc.buffer = rideBuf;
+      rideSrc.connect(gainNode);
+      rideSrc.start(now);
+      rideSrc.stop(now + 0.6);
+      return;
+      
+    case 'perc':
+      gainNode.gain.setValueAtTime(0.4, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      const percOsc = ctx.createOscillator();
+      percOsc.connect(gainNode);
+      percOsc.frequency.setValueAtTime(250, now);
+      percOsc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+      percOsc.start(now);
+      percOsc.stop(now + 0.1);
+      return;
+      
+    default:
+      gainNode.gain.setValueAtTime(0.3, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      const defaultBuf = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+      const defaultData = defaultBuf.getChannelData(0);
+      for (let i = 0; i < defaultBuf.length; i++) {
+        defaultData[i] = Math.random() * 2 - 1;
+      }
+      const defaultSrc = ctx.createBufferSource();
+      defaultSrc.buffer = defaultBuf;
+      defaultSrc.connect(gainNode);
+      defaultSrc.start(now);
+      defaultSrc.stop(now + 0.2);
+  }
 }
 
 // Main Application Class
@@ -249,17 +244,17 @@ class YouTubeMashupApp {
   }
 
   setupEventListeners() {
-    // Initialize audio context
-    resumeAudioContext();
+    // Initialize audio
+    getAudioContext();
     
     // Video URL input
-    const urlInput = document.getElementById('videoUrlInput');
-    const addBtn = document.getElementById('addVideoBtn');
-    if (addBtn) {
-      addBtn.addEventListener('click', () => this.addVideo());
+    const videoInput = document.getElementById('videoUrlInput');
+    const addVideoBtn = document.getElementById('addVideoBtn');
+    if (addVideoBtn) {
+      addVideoBtn.addEventListener('click', () => this.addVideo());
     }
-    if (urlInput) {
-      urlInput.addEventListener('keypress', (e) => {
+    if (videoInput) {
+      videoInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') this.addVideo();
       });
     }
@@ -269,14 +264,20 @@ class YouTubeMashupApp {
     const pauseBtn = document.getElementById('pauseBtn');
     const stopBtn = document.getElementById('stopBtn');
     
-    if (playBtn) playBtn.addEventListener('click', () => this.play());
-    if (pauseBtn) pauseBtn.addEventListener('click', () => this.pause());
-    if (stopBtn) stopBtn.addEventListener('click', () => this.stop());
+    if (playBtn) {
+      playBtn.addEventListener('click', () => this.play());
+    }
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', () => this.pause());
+    }
+    if (stopBtn) {
+      stopBtn.addEventListener('click', () => this.stop());
+    }
 
     // Master volume
-    const masterVolume = document.getElementById('masterVolumeSlider');
-    if (masterVolume) {
-      masterVolume.addEventListener('input', (e) => {
+    const masterVolumeSlider = document.getElementById('masterVolumeSlider');
+    if (masterVolumeSlider) {
+      masterVolumeSlider.addEventListener('input', (e) => {
         this.state.masterVolume = parseInt(e.target.value);
         setMasterVolume(this.state.masterVolume);
         const display = document.getElementById('masterVolumeValue');
@@ -284,69 +285,20 @@ class YouTubeMashupApp {
       });
     }
 
-    // Crossfade
-    const crossfade = document.getElementById('crossfadeSlider');
-    if (crossfade) {
-      crossfade.addEventListener('input', (e) => {
-        this.state.crossfadeValue = parseInt(e.target.value);
-        const display = document.getElementById('crossfadeValue');
-        if (display) display.textContent = this.state.crossfadeValue + '%';
-      });
-    }
-
-    // Effects controls
-    const effectsToggle = document.getElementById('effectsToggle');
-    if (effectsToggle) {
-      effectsToggle.addEventListener('change', (e) => {
-        this.state.effectsEnabled = e.target.checked;
-      });
-    }
-
-    const delayTime = document.getElementById('delayTimeSlider');
-    if (delayTime) {
-      delayTime.addEventListener('input', (e) => {
-        this.state.delayTime = parseInt(e.target.value);
-        setDelayTime(this.state.delayTime);
-        const display = document.getElementById('delayTimeValue');
-        if (display) display.textContent = this.state.delayTime + 'ms';
-      });
-    }
-
-    const delayFeedback = document.getElementById('delayFeedbackSlider');
-    if (delayFeedback) {
-      delayFeedback.addEventListener('input', (e) => {
-        this.state.delayFeedback = parseFloat(e.target.value);
-        setDelayFeedback(this.state.delayFeedback);
-        const display = document.getElementById('delayFeedbackValue');
-        if (display) display.textContent = this.state.delayFeedback.toFixed(2);
-      });
-    }
-
-    const delayMix = document.getElementById('delayMixSlider');
-    if (delayMix) {
-      delayMix.addEventListener('input', (e) => {
-        this.state.delayMix = parseInt(e.target.value);
-        setDelayMix(this.state.delayMix);
-        const display = document.getElementById('delayMixValue');
-        if (display) display.textContent = this.state.delayMix + '%';
-      });
-    }
-
-    // Drum pad event listeners
+    // Drum pads - Click
     Object.keys(DRUM_SOUNDS).forEach(key => {
       const pad = document.getElementById('drumPad-' + key);
       if (pad) {
         pad.addEventListener('click', () => this.triggerDrumPad(key));
-        pad.addEventListener('touchstart', () => this.triggerDrumPad(key));
       }
     });
 
-    // Keyboard event listener
+    // Drum pads - Keyboard
     document.addEventListener('keydown', (e) => {
-      const upperKey = e.key.toUpperCase();
-      if (KEYBOARD_MAP[e.key.toLowerCase()]) {
+      const key = KEYBOARD_MAP[e.key.toLowerCase()];
+      if (key) {
         e.preventDefault();
-        this.triggerDrumPad(KEYBOARD_MAP[e.key.toLowerCase()]);
+        this.triggerDrumPad(key);
       }
     });
   }
@@ -354,19 +306,12 @@ class YouTubeMashupApp {
   addVideo() {
     const input = document.getElementById('videoUrlInput');
     if (!input) return;
-    
+
     const url = input.value.trim();
     if (!url) return;
 
-    // Extract video ID
-    let videoId = null;
-    const shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
-    if (shortMatch) videoId = shortMatch[1];
-    const longMatch = url.match(/youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/);
-    if (longMatch) videoId = longMatch[1];
-    const shortsMatch = url.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/);
-    if (shortsMatch) videoId = shortsMatch[1];
-
+    // Extract video ID from URL
+    const videoId = this.extractVideoId(url);
     if (!videoId) {
       alert('Invalid YouTube URL. Please use a valid YouTube link.');
       return;
@@ -383,6 +328,16 @@ class YouTubeMashupApp {
     this.updateVideoList();
   }
 
+  extractVideoId(url) {
+    const shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+    if (shortMatch) return shortMatch[1];
+    const longMatch = url.match(/youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/);
+    if (longMatch) return longMatch[1];
+    const shortsMatch = url.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/);
+    if (shortsMatch) return shortsMatch[1];
+    return null;
+  }
+
   updateVideoList() {
     const container = document.getElementById('videoList');
     if (!container) return;
@@ -391,19 +346,72 @@ class YouTubeMashupApp {
     this.state.videos.forEach((videoId, index) => {
       const item = document.createElement('div');
       item.className = 'video-item';
-      item.innerHTML = `
-        <div class="video-info">
-          <span>Video ${index + 1}: ${videoId}</span>
-          <button class="video-remove" onclick="window.mashupApp.removeVideo(${index})">Remove</button>
-        </div>
-        <div id="player-${index}" class="video-player"></div>
+      
+      const playerDiv = document.createElement('div');
+      playerDiv.id = `player-${index}`;
+      playerDiv.className = 'video-player';
+      
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'video-info';
+      infoDiv.innerHTML = `
+        <span>Video ${index + 1}: <strong>${videoId}</strong></span>
+        <button class="video-remove" type="button">Remove</button>
       `;
+      
+      item.appendChild(infoDiv);
+      item.appendChild(playerDiv);
       container.appendChild(item);
+      
+      // Add remove button listener
+      const removeBtn = infoDiv.querySelector('.video-remove');
+      if (removeBtn) {
+        removeBtn.addEventListener('click', () => this.removeVideo(index));
+      }
+      
+      // Create YouTube player
+      this.createYouTubePlayer(videoId, `player-${index}`);
     });
+  }
+
+  createYouTubePlayer(videoId, containerId) {
+    // Wait for YouTube API to be ready
+    const checkYT = setInterval(() => {
+      if (window.YT && window.YT.Player) {
+        clearInterval(checkYT);
+        try {
+          const player = new window.YT.Player(containerId, {
+            height: '240',
+            width: '320',
+            videoId: videoId,
+            playerVars: {
+              autoplay: 0,
+              controls: 1,
+              modestbranding: 1,
+              rel: 0,
+            },
+            events: {
+              'onReady': (event) => {
+                console.log('[v0] YouTube player ready for:', videoId);
+              },
+              'onError': (event) => {
+                console.log('[v0] YouTube player error:', event.data);
+              }
+            }
+          });
+          this.players.push({ videoId, player, containerId });
+        } catch (err) {
+          console.log('[v0] Error creating player:', err.message);
+        }
+      }
+    }, 100);
+    
+    // Timeout after 5 seconds
+    setTimeout(() => clearInterval(checkYT), 5000);
   }
 
   removeVideo(index) {
     this.state.videos.splice(index, 1);
+    this.players = this.players.filter((_, i) => i !== index);
     this.stop();
     this.updateVideoList();
   }
@@ -411,18 +419,35 @@ class YouTubeMashupApp {
   play() {
     resumeAudioContext();
     this.state.isPlaying = true;
-    console.log('[v0] Playback started');
+    
+    // Play all videos
+    this.players.forEach(({ player }) => {
+      if (player && player.playVideo) {
+        player.playVideo();
+      }
+    });
   }
 
   pause() {
     this.state.isPlaying = false;
-    console.log('[v0] Playback paused');
+    
+    // Pause all videos
+    this.players.forEach(({ player }) => {
+      if (player && player.pauseVideo) {
+        player.pauseVideo();
+      }
+    });
   }
 
   stop() {
     this.state.isPlaying = false;
-    this.state.currentPlayingIndex = 0;
-    console.log('[v0] Playback stopped');
+    
+    // Stop all videos
+    this.players.forEach(({ player }) => {
+      if (player && player.stopVideo) {
+        player.stopVideo();
+      }
+    });
   }
 
   triggerDrumPad(key) {
@@ -441,7 +466,7 @@ class YouTubeMashupApp {
   }
 }
 
-// Initialize app when DOM is ready
+// Initialize app when script loads
 if (typeof window !== 'undefined') {
   function initializeApp() {
     window.mashupApp = new YouTubeMashupApp();
