@@ -10,8 +10,8 @@ import './mashup.css';
 // };
 
 export default function MashupPage() {
-  // Set document title on client side
   useEffect(() => {
+    // Set document title on client side
     document.title = 'YouTube Mashup Remix | Create DJ Mixes';
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
@@ -22,8 +22,7 @@ export default function MashupPage() {
       meta.content = 'Create amazing YouTube video mashups with mixing controls, virtual drum kit, and DJ-style effects.';
       document.head.appendChild(meta);
     }
-  }, []);
-  useEffect(() => {
+
     // Load the mashup script dynamically
     const script = document.createElement('script');
     script.src = '/mashup.js';
@@ -31,10 +30,7 @@ export default function MashupPage() {
     document.body.appendChild(script);
 
     return () => {
-      // Cleanup if needed
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
+      // Don't remove the script on cleanup - it needs to stay loaded
     };
   }, []);
 

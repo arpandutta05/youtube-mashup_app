@@ -244,14 +244,38 @@ class YouTubeMashupApp {
   }
 
   setupEventListeners() {
-    // Initialize audio
+    console.log('[v0] Setting up event listeners...');
+    
+    // Initialize audio context on first interaction
+    document.addEventListener('click', () => {
+      resumeAudioContext();
+    }, { once: true });
+    
+    document.addEventListener('keypress', () => {
+      resumeAudioContext();
+    }, { once: true });
+    
     getAudioContext();
     
     // Video URL input
     const videoInput = document.getElementById('videoUrlInput');
     const addVideoBtn = document.getElementById('addVideoBtn');
+    console.log('[v0] Video input element:', videoInput);
+    console.log('[v0] Add video button element:', addVideoBtn);
+    
     if (addVideoBtn) {
-      addVideoBtn.addEventListener('click', () => this.addVideo());
+      console.log('[v0] Attaching click listener to add video button');
+      addVideoBtn.addEventListener('click', () => {
+        console.log('[v0] Add video button clicked');
+        this.addVideo();
+      });
+    }
+    if (videoInput) {
+      console.log('[v0] Attaching keypress listener to video input');
+      videoInput.addEventListener('keypress', (e) => {
+        console.log('[v0] Keypress on video input:', e.key);
+        if (e.key === 'Enter') this.addVideo();
+      });
     }
     if (videoInput) {
       videoInput.addEventListener('keypress', (e) => {
@@ -304,14 +328,23 @@ class YouTubeMashupApp {
   }
 
   addVideo() {
+    console.log('[v0] addVideo called');
     const input = document.getElementById('videoUrlInput');
-    if (!input) return;
+    if (!input) {
+      console.log('[v0] Video input not found');
+      return;
+    }
 
     const url = input.value.trim();
-    if (!url) return;
+    console.log('[v0] URL value:', url);
+    if (!url) {
+      console.log('[v0] URL is empty');
+      return;
+    }
 
     // Extract video ID from URL
     const videoId = this.extractVideoId(url);
+    console.log('[v0] Extracted video ID:', videoId);
     if (!videoId) {
       alert('Invalid YouTube URL. Please use a valid YouTube link.');
       return;
@@ -324,6 +357,7 @@ class YouTubeMashupApp {
     }
 
     this.state.videos.push(videoId);
+    console.log('[v0] Video added. Total videos:', this.state.videos.length);
     input.value = '';
     this.updateVideoList();
   }
@@ -468,14 +502,19 @@ class YouTubeMashupApp {
 
 // Initialize app when script loads
 if (typeof window !== 'undefined') {
+  console.log('[v0] Mashup script loaded, document readyState:', document.readyState);
+  
   function initializeApp() {
+    console.log('[v0] Initializing mashup app...');
     window.mashupApp = new YouTubeMashupApp();
-    console.log('[v0] Mashup app initialized');
+    console.log('[v0] Mashup app initialized successfully');
   }
 
   if (document.readyState === 'loading') {
+    console.log('[v0] DOM still loading, waiting for DOMContentLoaded');
     document.addEventListener('DOMContentLoaded', initializeApp);
   } else {
+    console.log('[v0] DOM already loaded, initializing immediately');
     initializeApp();
   }
 }
