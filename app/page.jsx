@@ -231,55 +231,55 @@ export default function MashupPage() {
 
             <div id="drumKit" className="drum-kit">
               {/* Row 1: QWER */}
-              <button id="drum-Q" className="drum-pad drum-pad-kick" title="Q - Kick (K)">
+              <button id="drumPad-Q" className="drum-pad drum-pad-kick" title="Q - Kick (K)">
                 <span className="pad-name">Kick</span>
                 <span className="pad-key">Q</span>
               </button>
-              <button id="drum-W" className="drum-pad drum-pad-snare" title="W - Snare">
+              <button id="drumPad-W" className="drum-pad drum-pad-snare" title="W - Snare">
                 <span className="pad-name">Snare</span>
                 <span className="pad-key">W</span>
               </button>
-              <button id="drum-E" className="drum-pad drum-pad-hihat-closed" title="E - Hi-Hat Closed">
+              <button id="drumPad-E" className="drum-pad drum-pad-hihat-closed" title="E - Hi-Hat Closed">
                 <span className="pad-name">Hi-Hat C</span>
                 <span className="pad-key">E</span>
               </button>
-              <button id="drum-R" className="drum-pad drum-pad-tom-high" title="R - Tom High">
+              <button id="drumPad-R" className="drum-pad drum-pad-tom-high" title="R - Tom High">
                 <span className="pad-name">Tom H</span>
                 <span className="pad-key">R</span>
               </button>
 
               {/* Row 2: ASDF */}
-              <button id="drum-A" className="drum-pad drum-pad-hihat-open" title="A - Hi-Hat Open">
+              <button id="drumPad-A" className="drum-pad drum-pad-hihat-open" title="A - Hi-Hat Open">
                 <span className="pad-name">Hi-Hat O</span>
                 <span className="pad-key">A</span>
               </button>
-              <button id="drum-S" className="drum-pad drum-pad-tom-mid" title="S - Tom Mid">
+              <button id="drumPad-S" className="drum-pad drum-pad-tom-mid" title="S - Tom Mid">
                 <span className="pad-name">Tom M</span>
                 <span className="pad-key">S</span>
               </button>
-              <button id="drum-D" className="drum-pad drum-pad-tom-low" title="D - Tom Low">
+              <button id="drumPad-D" className="drum-pad drum-pad-tom-low" title="D - Tom Low">
                 <span className="pad-name">Tom L</span>
                 <span className="pad-key">D</span>
               </button>
-              <button id="drum-F" className="drum-pad drum-pad-clap" title="F - Clap">
+              <button id="drumPad-F" className="drum-pad drum-pad-clap" title="F - Clap">
                 <span className="pad-name">Clap</span>
                 <span className="pad-key">F</span>
               </button>
 
               {/* Row 3: ZXCV */}
-              <button id="drum-Z" className="drum-pad drum-pad-crash" title="Z - Crash">
+              <button id="drumPad-Z" className="drum-pad drum-pad-crash" title="Z - Crash">
                 <span className="pad-name">Crash</span>
                 <span className="pad-key">Z</span>
               </button>
-              <button id="drum-X" className="drum-pad drum-pad-cowbell" title="X - Cowbell">
+              <button id="drumPad-X" className="drum-pad drum-pad-cowbell" title="X - Cowbell">
                 <span className="pad-name">Cowbell</span>
                 <span className="pad-key">X</span>
               </button>
-              <button id="drum-C" className="drum-pad drum-pad-ride" title="C - Ride">
+              <button id="drumPad-C" className="drum-pad drum-pad-ride" title="C - Ride">
                 <span className="pad-name">Ride</span>
                 <span className="pad-key">C</span>
               </button>
-              <button id="drum-V" className="drum-pad drum-pad-perc" title="V - Perc">
+              <button id="drumPad-V" className="drum-pad drum-pad-perc" title="V - Perc">
                 <span className="pad-name">Perc</span>
                 <span className="pad-key">V</span>
               </button>
