@@ -42,8 +42,7 @@ export default function MashupPage() {
           <div className="header-content">
             <h1 className="mashup-title">
               <span className="title-icon">🎛️</span>
-              YouTube Mashup DJ
-              -by Arpan Duta
+              YouTube Mashup DJ -by Arpan Dutta
             </h1>
             <p className="header-subtitle">Mix, remix, and create unique mashups from YouTube videos</p>
           </div>
@@ -323,6 +322,7 @@ export default function MashupPage() {
         {/* Footer */}
         <footer className="mashup-footer">
           <p>YouTube Mashup DJ • Create, Mix & Share • No sign-up required</p>
+          <p>-by Arpan Dutta</p>
         </footer>
       </div>
     </>
