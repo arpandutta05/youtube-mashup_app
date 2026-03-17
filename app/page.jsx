@@ -35,14 +35,14 @@ export default function MashupPage() {
 
   return (
     <>
-      
+
       <div className="mashup-container">
         {/* Header */}
         <header className="mashup-header">
           <div className="header-content">
             <h1 className="mashup-title">
               <span className="title-icon">🎛️</span>
-              YouTube Mashup DJ
+              YouTube Mashup DJ -by Arpan Dutta
             </h1>
             <p className="header-subtitle">Mix, remix, and create unique mashups from YouTube videos</p>
           </div>
@@ -56,10 +56,10 @@ export default function MashupPage() {
               <p>Add 2+ YouTube videos to start mixing</p>
             </div>
             <div className="input-group">
-              <input 
-                type="text" 
-                id="videoUrlInput" 
-                placeholder="Paste YouTube video URL (e.g., https://www.youtube.com/watch?v=...)" 
+              <input
+                type="text"
+                id="videoUrlInput"
+                placeholder="Paste YouTube video URL (e.g., https://www.youtube.com/watch?v=...)"
                 className="video-input"
                 defaultValue=""
               />
@@ -113,12 +113,12 @@ export default function MashupPage() {
                 <span id="masterVolumeValue" className="value-display">80%</span>
               </label>
               <div className="slider-wrapper">
-                <input 
-                  type="range" 
-                  id="masterVolumeSlider" 
-                  min="0" 
-                  max="100" 
-                  defaultValue="80" 
+                <input
+                  type="range"
+                  id="masterVolumeSlider"
+                  min="0"
+                  max="100"
+                  defaultValue="80"
                   className="slider"
                 />
               </div>
@@ -131,12 +131,12 @@ export default function MashupPage() {
                 <span id="crossfadeValue" className="value-display">50%</span>
               </label>
               <div className="slider-wrapper">
-                <input 
-                  type="range" 
-                  id="crossfadeSlider" 
-                  min="0" 
-                  max="100" 
-                  defaultValue="50" 
+                <input
+                  type="range"
+                  id="crossfadeSlider"
+                  min="0"
+                  max="100"
+                  defaultValue="50"
                   className="slider crossfade-slider"
                 />
               </div>
@@ -165,13 +165,13 @@ export default function MashupPage() {
                     <span id="delayTimeValue" className="value-display">200ms</span>
                   </label>
                   <div className="slider-wrapper">
-                    <input 
-                      type="range" 
-                      id="delayTimeSlider" 
-                      min="50" 
-                      max="500" 
-                      defaultValue="200" 
-                      step="10" 
+                    <input
+                      type="range"
+                      id="delayTimeSlider"
+                      min="50"
+                      max="500"
+                      defaultValue="200"
+                      step="10"
                       className="slider"
                     />
                   </div>
@@ -184,13 +184,13 @@ export default function MashupPage() {
                     <span id="delayFeedbackValue" className="value-display">0.40</span>
                   </label>
                   <div className="slider-wrapper">
-                    <input 
-                      type="range" 
-                      id="delayFeedbackSlider" 
-                      min="0" 
-                      max="0.8" 
-                      defaultValue="0.4" 
-                      step="0.05" 
+                    <input
+                      type="range"
+                      id="delayFeedbackSlider"
+                      min="0"
+                      max="0.8"
+                      defaultValue="0.4"
+                      step="0.05"
                       className="slider"
                     />
                   </div>
@@ -203,12 +203,12 @@ export default function MashupPage() {
                     <span id="delayMixValue" className="value-display">30%</span>
                   </label>
                   <div className="slider-wrapper">
-                    <input 
-                      type="range" 
-                      id="delayMixSlider" 
-                      min="0" 
-                      max="100" 
-                      defaultValue="30" 
+                    <input
+                      type="range"
+                      id="delayMixSlider"
+                      min="0"
+                      max="100"
+                      defaultValue="30"
                       className="slider"
                     />
                   </div>
