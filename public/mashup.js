@@ -79,17 +79,151 @@ function playDrumSound(soundName) {
       kickOsc.frequency.exponentialRampToValueAtTime(40, now + 0.5);
       kickOsc.start(now);
       kickOsc.stop(now + 0.5);
-      return;
+      break;
       
     case 'snare':
       gainNode.gain.setValueAtTime(0.7, now);
       gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      const bufferSize = ctx.sampleRate * 0.2;
-      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const noiseData = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        noiseData[i] = Math.random() * 2 - 1;
+      {
+        const sz = ctx.sampleRate * 0.2;
+        const nb = ctx.createBuffer(1, sz, ctx.sampleRate);
+        const nd = nb.getChannelData(0);
+        for (let i = 0; i < sz; i++) nd[i] = Math.random() * 2 - 1;
+        const ns = ctx.createBufferSource();
+        ns.buffer = nb;
+        ns.connect(gainNode);
+        ns.start(now);
+        ns.stop(now + 0.2);
       }
+      break;
+      
+    case 'hihat-closed':
+      gainNode.gain.setValueAtTime(0.6, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      {
+        const hcb = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
+        const hcd = hcb.getChannelData(0);
+        for (let i = 0; i < hcb.length; i++) hcd[i] = Math.random() * 2 - 1;
+        const hcs = ctx.createBufferSource();
+        hcs.buffer = hcb;
+        hcs.connect(gainNode);
+        hcs.start(now);
+        hcs.stop(now + 0.1);
+      }
+      break;
+      
+    case 'hihat-open':
+      gainNode.gain.setValueAtTime(0.65, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      {
+        const hob = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
+        const hod = hob.getChannelData(0);
+        for (let i = 0; i < hob.length; i++) hod[i] = Math.random() * 2 - 1;
+        const hos = ctx.createBufferSource();
+        hos.buffer = hob;
+        hos.connect(gainNode);
+        hos.start(now);
+        hos.stop(now + 0.3);
+      }
+      break;
+      
+    case 'crash':
+      gainNode.gain.setValueAtTime(1.0, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      {
+        const crb = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
+        const crd = crb.getChannelData(0);
+        for (let i = 0; i < crb.length; i++) crd[i] = Math.random() * 2 - 1;
+        const crs = ctx.createBufferSource();
+        crs.buffer = crb;
+        crs.connect(gainNode);
+        crs.start(now);
+        crs.stop(now + 0.8);
+      }
+      break;
+      
+    case 'tom-high':
+    case 'tom-mid':
+    case 'tom-low':
+      const freq = soundName === 'tom-high' ? 150 : (soundName === 'tom-mid' ? 110 : 80);
+      gainNode.gain.setValueAtTime(0.85, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      const tomOsc = ctx.createOscillator();
+      tomOsc.connect(gainNode);
+      tomOsc.frequency.setValueAtTime(freq, now);
+      tomOsc.frequency.exponentialRampToValueAtTime(freq * 0.6, now + 0.15);
+      tomOsc.start(now);
+      tomOsc.stop(now + 0.15);
+      break;
+      
+    case 'clap':
+      gainNode.gain.setValueAtTime(0.8, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      {
+        const clb = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
+        const cld = clb.getChannelData(0);
+        for (let i = 0; i < clb.length; i++) cld[i] = Math.random() * 2 - 1;
+        const cls = ctx.createBufferSource();
+        cls.buffer = clb;
+        cls.connect(gainNode);
+        cls.start(now);
+        cls.stop(now + 0.15);
+      }
+      break;
+      
+    case 'whistle':
+      gainNode.gain.setValueAtTime(0.7, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      const whistleOsc = ctx.createOscillator();
+      whistleOsc.type = 'sine';
+      whistleOsc.connect(gainNode);
+      whistleOsc.frequency.setValueAtTime(1200, now);
+      whistleOsc.frequency.exponentialRampToValueAtTime(800, now + 0.4);
+      whistleOsc.start(now);
+      whistleOsc.stop(now + 0.4);
+      break;
+      
+    case 'cowbell':
+      gainNode.gain.setValueAtTime(0.75, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      const cowOsc = ctx.createOscillator();
+      cowOsc.connect(gainNode);
+      cowOsc.frequency.setValueAtTime(800, now);
+      cowOsc.frequency.exponentialRampToValueAtTime(600, now + 0.3);
+      cowOsc.start(now);
+      cowOsc.stop(now + 0.3);
+      break;
+      
+    case 'ride':
+      gainNode.gain.setValueAtTime(0.7, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      {
+        const rdb = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
+        const rdd = rdb.getChannelData(0);
+        for (let i = 0; i < rdb.length; i++) rdd[i] = Math.random() * 2 - 1;
+        const rds = ctx.createBufferSource();
+        rds.buffer = rdb;
+        rds.connect(gainNode);
+        rds.start(now);
+        rds.stop(now + 0.6);
+      }
+      break;
+      
+    default:
+      gainNode.gain.setValueAtTime(0.3, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      {
+        const dfb = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+        const dfd = dfb.getChannelData(0);
+        for (let i = 0; i < dfb.length; i++) dfd[i] = Math.random() * 2 - 1;
+        const dfs = ctx.createBufferSource();
+        dfs.buffer = dfb;
+        dfs.connect(gainNode);
+        dfs.start(now);
+        dfs.stop(now + 0.2);
+      }
+  }
+}
       const noiseSource = ctx.createBufferSource();
       noiseSource.buffer = noiseBuffer;
       noiseSource.connect(gainNode);
