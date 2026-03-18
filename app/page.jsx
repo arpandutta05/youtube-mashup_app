@@ -274,8 +274,8 @@ export default function MashupPage() {
                 <span className="pad-name">Ride</span>
                 <span className="pad-key">C</span>
               </button>
-              <button id="drumPad-V" className="drum-pad drum-pad-perc" title="V - Perc">
-                <span className="pad-name">Perc</span>
+              <button id="drumPad-V" className="drum-pad drum-pad-whistle" title="V - Whistle">
+                <span className="pad-name">Whistle</span>
                 <span className="pad-key">V</span>
               </button>
             </div>

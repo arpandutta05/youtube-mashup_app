@@ -23,7 +23,7 @@ const DRUM_SOUNDS = {
   Z: { name: 'Crash', sound: 'crash', color: '#FF8C00', key: 'Z' },
   X: { name: 'Cowbell', sound: 'cowbell', color: '#FFD700', key: 'X' },
   C: { name: 'Ride', sound: 'ride', color: '#20B2AA', key: 'C' },
-  V: { name: 'Perc', sound: 'perc', color: '#FF1493', key: 'V' },
+  V: { name: 'Whistle', sound: 'whistle', color: '#FF1493', key: 'V' },
 };
 
 const KEYBOARD_MAP = {
@@ -41,7 +41,7 @@ function getAudioContext() {
   if (!audioContext) {
     audioContext = new (window.AudioContext || window.webkitAudioContext)();
     masterGainNode = audioContext.createGain();
-    masterGainNode.gain.value = 0.8;
+    masterGainNode.gain.value = 1.0;
     masterGainNode.connect(audioContext.destination);
   }
   return audioContext;
@@ -71,7 +71,7 @@ function playDrumSound(soundName) {
 
   switch (soundName) {
     case 'kick':
-      gainNode.gain.setValueAtTime(0.8, now);
+      gainNode.gain.setValueAtTime(1.2, now);
       gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
       const kickOsc = ctx.createOscillator();
       kickOsc.connect(gainNode);
@@ -79,6 +79,145 @@ function playDrumSound(soundName) {
       kickOsc.frequency.exponentialRampToValueAtTime(40, now + 0.5);
       kickOsc.start(now);
       kickOsc.stop(now + 0.5);
+      return;
+      
+    case 'snare':
+      gainNode.gain.setValueAtTime(0.7, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      const bufferSize = ctx.sampleRate * 0.2;
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const noiseData = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        noiseData[i] = Math.random() * 2 - 1;
+      }
+      const noiseSource = ctx.createBufferSource();
+      noiseSource.buffer = noiseBuffer;
+      noiseSource.connect(gainNode);
+      noiseSource.start(now);
+      noiseSource.stop(now + 0.2);
+      return;
+      
+    case 'hihat-closed':
+      gainNode.gain.setValueAtTime(0.6, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      const hiClosedBuf = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
+      const hiClosedData = hiClosedBuf.getChannelData(0);
+      for (let i = 0; i < hiClosedBuf.length; i++) {
+        hiClosedData[i] = Math.random() * 2 - 1;
+      }
+      const hiClosedSrc = ctx.createBufferSource();
+      hiClosedSrc.buffer = hiClosedBuf;
+      hiClosedSrc.connect(gainNode);
+      hiClosedSrc.start(now);
+      hiClosedSrc.stop(now + 0.1);
+      return;
+      
+    case 'hihat-open':
+      gainNode.gain.setValueAtTime(0.65, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      const hiOpenBuf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
+      const hiOpenData = hiOpenBuf.getChannelData(0);
+      for (let i = 0; i < hiOpenBuf.length; i++) {
+        hiOpenData[i] = Math.random() * 2 - 1;
+      }
+      const hiOpenSrc = ctx.createBufferSource();
+      hiOpenSrc.buffer = hiOpenBuf;
+      hiOpenSrc.connect(gainNode);
+      hiOpenSrc.start(now);
+      hiOpenSrc.stop(now + 0.3);
+      return;
+      
+    case 'crash':
+      gainNode.gain.setValueAtTime(1.0, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      const crashBuf = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
+      const crashData = crashBuf.getChannelData(0);
+      for (let i = 0; i < crashBuf.length; i++) {
+        crashData[i] = Math.random() * 2 - 1;
+      }
+      const crashSrc = ctx.createBufferSource();
+      crashSrc.buffer = crashBuf;
+      crashSrc.connect(gainNode);
+      crashSrc.start(now);
+      crashSrc.stop(now + 0.8);
+      return;
+      
+    case 'tom-high':
+    case 'tom-mid':
+    case 'tom-low':
+      const freq = soundName === 'tom-high' ? 150 : (soundName === 'tom-mid' ? 110 : 80);
+      gainNode.gain.setValueAtTime(0.85, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      const tomOsc = ctx.createOscillator();
+      tomOsc.connect(gainNode);
+      tomOsc.frequency.setValueAtTime(freq, now);
+      tomOsc.frequency.exponentialRampToValueAtTime(freq * 0.6, now + 0.15);
+      tomOsc.start(now);
+      tomOsc.stop(now + 0.15);
+      return;
+      
+    case 'clap':
+      gainNode.gain.setValueAtTime(0.8, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      const clapBuf = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
+      const clapData = clapBuf.getChannelData(0);
+      for (let i = 0; i < clapBuf.length; i++) {
+        clapData[i] = Math.random() * 2 - 1;
+      }
+      const clapSrc = ctx.createBufferSource();
+      clapSrc.buffer = clapBuf;
+      clapSrc.connect(gainNode);
+      clapSrc.start(now);
+      clapSrc.stop(now + 0.15);
+      return;
+      
+    case 'whistle':
+      gainNode.gain.setValueAtTime(0.7, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      const whistleOsc = ctx.createOscillator();
+      whistleOsc.type = 'sine';
+      whistleOsc.connect(gainNode);
+      whistleOsc.frequency.setValueAtTime(1200, now);
+      whistleOsc.frequency.exponentialRampToValueAtTime(800, now + 0.4);
+      whistleOsc.start(now);
+      whistleOsc.stop(now + 0.4);
+      return;
+      
+    case 'cowbell':
+      gainNode.gain.setValueAtTime(0.75, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      const cowOsc = ctx.createOscillator();
+      cowOsc.connect(gainNode);
+      cowOsc.frequency.setValueAtTime(800, now);
+      cowOsc.frequency.exponentialRampToValueAtTime(600, now + 0.3);
+      cowOsc.start(now);
+      cowOsc.stop(now + 0.3);
+      return;
+      
+    case 'ride':
+      gainNode.gain.setValueAtTime(0.7, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      const rideBuf = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
+      const rideData = rideBuf.getChannelData(0);
+      for (let i = 0; i < rideBuf.length; i++) {
+        rideData[i] = Math.random() * 2 - 1;
+      }
+      const rideSrc = ctx.createBufferSource();
+      rideSrc.buffer = rideBuf;
+      rideSrc.connect(gainNode);
+      rideSrc.start(now);
+      rideSrc.stop(now + 0.6);
+      return;
+      
+    case 'perc':
+      gainNode.gain.setValueAtTime(0.8, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      const percOsc = ctx.createOscillator();
+      percOsc.connect(gainNode);
+      percOsc.frequency.setValueAtTime(250, now);
+      percOsc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+      percOsc.start(now);
+      percOsc.stop(now + 0.1);
       return;
       
     case 'snare':
@@ -286,11 +425,6 @@ class YouTubeMashupApp {
         if (e.key === 'Enter') this.addVideo();
       });
     }
-    if (videoInput) {
-      videoInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') this.addVideo();
-      });
-    }
 
     // Playback controls
     const playBtn = document.getElementById('playBtn');
@@ -460,15 +594,28 @@ class YouTubeMashupApp {
   }
 
   play() {
+    console.log('[v0] Play method called');
+    console.log('[v0] Number of players:', this.players.length);
+    
     resumeAudioContext();
     this.state.isPlaying = true;
     
     // Play all videos
-    this.players.forEach(({ player }) => {
+    this.players.forEach(({ player }, index) => {
+      console.log('[v0] Attempting to play video', index, 'player:', player);
       if (player && player.playVideo) {
         player.playVideo();
+        console.log('[v0] Playing video', index);
+      } else {
+        console.log('[v0] Player not ready for video', index);
       }
     });
+    
+    // Update UI
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    if (playBtn) playBtn.disabled = true;
+    if (pauseBtn) pauseBtn.disabled = false;
   }
 
   pause() {
