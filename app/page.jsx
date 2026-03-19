@@ -10,8 +10,8 @@ import './mashup.css';
 // };
 
 export default function MashupPage() {
-  // Set document title on client side
   useEffect(() => {
+    // Set document title on client side
     document.title = 'YouTube Mashup Remix | Create DJ Mixes';
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
@@ -22,25 +22,20 @@ export default function MashupPage() {
       meta.content = 'Create amazing YouTube video mashups with mixing controls, virtual drum kit, and DJ-style effects.';
       document.head.appendChild(meta);
     }
-  }, []);
-  useEffect(() => {
-    // Load the mashup script dynamically
-    const script = document.createElement('script');
-    script.src = '/mashup.js';
-    script.async = true;
-    document.body.appendChild(script);
 
-    return () => {
-      // Cleanup if needed
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
-    };
+    // Load the mashup script dynamically (only once)
+    if (!window.__MASHUP_SCRIPT_LOADED__) {
+      window.__MASHUP_SCRIPT_LOADED__ = true;
+      const script = document.createElement('script');
+      script.src = '/mashup.js';
+      script.async = true;
+      document.body.appendChild(script);
+    }
   }, []);
 
   return (
     <>
-      
+
       <div className="mashup-container">
         {/* Header */}
         <header className="mashup-header">
@@ -61,11 +56,12 @@ export default function MashupPage() {
               <p>Add 2+ YouTube videos to start mixing</p>
             </div>
             <div className="input-group">
-              <input 
-                type="text" 
-                id="videoUrlInput" 
-                placeholder="Paste YouTube video URL (e.g., https://www.youtube.com/watch?v=...)" 
+              <input
+                type="text"
+                id="videoUrlInput"
+                placeholder="Paste YouTube video URL (e.g., https://www.youtube.com/watch?v=...)"
                 className="video-input"
+                defaultValue=""
               />
               <button id="addVideoBtn" className="add-video-btn">
                 <span>+</span> Add Video
@@ -117,12 +113,12 @@ export default function MashupPage() {
                 <span id="masterVolumeValue" className="value-display">80%</span>
               </label>
               <div className="slider-wrapper">
-                <input 
-                  type="range" 
-                  id="masterVolumeSlider" 
-                  min="0" 
-                  max="100" 
-                  value="80" 
+                <input
+                  type="range"
+                  id="masterVolumeSlider"
+                  min="0"
+                  max="100"
+                  defaultValue="80"
                   className="slider"
                 />
               </div>
@@ -135,12 +131,12 @@ export default function MashupPage() {
                 <span id="crossfadeValue" className="value-display">50%</span>
               </label>
               <div className="slider-wrapper">
-                <input 
-                  type="range" 
-                  id="crossfadeSlider" 
-                  min="0" 
-                  max="100" 
-                  value="50" 
+                <input
+                  type="range"
+                  id="crossfadeSlider"
+                  min="0"
+                  max="100"
+                  defaultValue="50"
                   className="slider crossfade-slider"
                 />
               </div>
@@ -169,13 +165,13 @@ export default function MashupPage() {
                     <span id="delayTimeValue" className="value-display">200ms</span>
                   </label>
                   <div className="slider-wrapper">
-                    <input 
-                      type="range" 
-                      id="delayTimeSlider" 
-                      min="50" 
-                      max="500" 
-                      value="200" 
-                      step="10" 
+                    <input
+                      type="range"
+                      id="delayTimeSlider"
+                      min="50"
+                      max="500"
+                      defaultValue="200"
+                      step="10"
                       className="slider"
                     />
                   </div>
@@ -188,13 +184,13 @@ export default function MashupPage() {
                     <span id="delayFeedbackValue" className="value-display">0.40</span>
                   </label>
                   <div className="slider-wrapper">
-                    <input 
-                      type="range" 
-                      id="delayFeedbackSlider" 
-                      min="0" 
-                      max="0.8" 
-                      value="0.4" 
-                      step="0.05" 
+                    <input
+                      type="range"
+                      id="delayFeedbackSlider"
+                      min="0"
+                      max="0.8"
+                      defaultValue="0.4"
+                      step="0.05"
                       className="slider"
                     />
                   </div>
@@ -207,12 +203,12 @@ export default function MashupPage() {
                     <span id="delayMixValue" className="value-display">30%</span>
                   </label>
                   <div className="slider-wrapper">
-                    <input 
-                      type="range" 
-                      id="delayMixSlider" 
-                      min="0" 
-                      max="100" 
-                      value="30" 
+                    <input
+                      type="range"
+                      id="delayMixSlider"
+                      min="0"
+                      max="100"
+                      defaultValue="30"
                       className="slider"
                     />
                   </div>
@@ -230,56 +226,56 @@ export default function MashupPage() {
 
             <div id="drumKit" className="drum-kit">
               {/* Row 1: QWER */}
-              <button id="drum-Q" className="drum-pad drum-pad-kick" title="Q - Kick (K)">
+              <button id="drumPad-Q" className="drum-pad drum-pad-kick" title="Q - Kick (K)">
                 <span className="pad-name">Kick</span>
                 <span className="pad-key">Q</span>
               </button>
-              <button id="drum-W" className="drum-pad drum-pad-snare" title="W - Snare">
+              <button id="drumPad-W" className="drum-pad drum-pad-snare" title="W - Snare">
                 <span className="pad-name">Snare</span>
                 <span className="pad-key">W</span>
               </button>
-              <button id="drum-E" className="drum-pad drum-pad-hihat-closed" title="E - Hi-Hat Closed">
+              <button id="drumPad-E" className="drum-pad drum-pad-hihat-closed" title="E - Hi-Hat Closed">
                 <span className="pad-name">Hi-Hat C</span>
                 <span className="pad-key">E</span>
               </button>
-              <button id="drum-R" className="drum-pad drum-pad-tom-high" title="R - Tom High">
+              <button id="drumPad-R" className="drum-pad drum-pad-tom-high" title="R - Tom High">
                 <span className="pad-name">Tom H</span>
                 <span className="pad-key">R</span>
               </button>
 
               {/* Row 2: ASDF */}
-              <button id="drum-A" className="drum-pad drum-pad-hihat-open" title="A - Hi-Hat Open">
+              <button id="drumPad-A" className="drum-pad drum-pad-hihat-open" title="A - Hi-Hat Open">
                 <span className="pad-name">Hi-Hat O</span>
                 <span className="pad-key">A</span>
               </button>
-              <button id="drum-S" className="drum-pad drum-pad-tom-mid" title="S - Tom Mid">
+              <button id="drumPad-S" className="drum-pad drum-pad-tom-mid" title="S - Tom Mid">
                 <span className="pad-name">Tom M</span>
                 <span className="pad-key">S</span>
               </button>
-              <button id="drum-D" className="drum-pad drum-pad-tom-low" title="D - Tom Low">
+              <button id="drumPad-D" className="drum-pad drum-pad-tom-low" title="D - Tom Low">
                 <span className="pad-name">Tom L</span>
                 <span className="pad-key">D</span>
               </button>
-              <button id="drum-F" className="drum-pad drum-pad-clap" title="F - Clap">
+              <button id="drumPad-F" className="drum-pad drum-pad-clap" title="F - Clap">
                 <span className="pad-name">Clap</span>
                 <span className="pad-key">F</span>
               </button>
 
               {/* Row 3: ZXCV */}
-              <button id="drum-Z" className="drum-pad drum-pad-crash" title="Z - Crash">
+              <button id="drumPad-Z" className="drum-pad drum-pad-crash" title="Z - Crash">
                 <span className="pad-name">Crash</span>
                 <span className="pad-key">Z</span>
               </button>
-              <button id="drum-X" className="drum-pad drum-pad-cowbell" title="X - Cowbell">
+              <button id="drumPad-X" className="drum-pad drum-pad-cowbell" title="X - Cowbell">
                 <span className="pad-name">Cowbell</span>
                 <span className="pad-key">X</span>
               </button>
-              <button id="drum-C" className="drum-pad drum-pad-ride" title="C - Ride">
+              <button id="drumPad-C" className="drum-pad drum-pad-ride" title="C - Ride">
                 <span className="pad-name">Ride</span>
                 <span className="pad-key">C</span>
               </button>
-              <button id="drum-V" className="drum-pad drum-pad-perc" title="V - Perc">
-                <span className="pad-name">Perc</span>
+              <button id="drumPad-V" className="drum-pad drum-pad-whistle" title="V - Whistle">
+                <span className="pad-name">Whistle</span>
                 <span className="pad-key">V</span>
               </button>
             </div>
@@ -326,6 +322,7 @@ export default function MashupPage() {
         {/* Footer */}
         <footer className="mashup-footer">
           <p>YouTube Mashup DJ • Create, Mix & Share • No sign-up required</p>
+          <p>-by Arpan Dutta</p>
         </footer>
       </div>
     </>

@@ -6,7 +6,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                        HEADER                               │
+│                        HEADER                  ARPAN        │
 │  🎛️ YouTube Mashup DJ                                       │
 │  Mix, remix, and create unique mashups from YouTube videos │
 └─────────────────────────────────────────────────────────────┘
