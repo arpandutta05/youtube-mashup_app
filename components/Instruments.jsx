@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useReducer } from "react";
+﻿import { useState, useEffect, useReducer, useRef } from "react";
 import {
   Grid3X3,
   Drum,
@@ -186,6 +186,7 @@ export function strike(s, id) {
 function Pad({ s, i, effect = false }) {
   const a = s.audio,
     id = (effect ? "f" : "d") + i;
+  const repeated = useRef(false);
   const name = (effect ? fx : drums)[i];
   return (
     <div
@@ -197,10 +198,18 @@ function Pad({ s, i, effect = false }) {
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          strike(s, id);
+          // Let the browser cancel touch gestures that turn into scrolling.
+          if (e.pointerType !== "touch") strike(s, id);
           if (effect) {
-            a.holdFX(() => strike(s, id));
+            repeated.current = false;
+            a.holdFX(() => {
+              repeated.current = true;
+              strike(s, id);
+            });
           }
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType === "touch" && !repeated.current) strike(s, id);
         }}
         onLostPointerCapture={() => {
           if (effect) clearInterval(a.hold);

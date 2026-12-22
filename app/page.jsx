@@ -1,8 +1,20 @@
 ﻿"use client";
-import dynamic from "next/dynamic";
-// Browser extensions can annotate form controls before hydration. Mount the
-// Web Audio console client-side so React creates all controls directly.
-export default dynamic(() => import("../components/Studio"), {
-  ssr: false,
-  loading: () => <main role="status">Loading YouTube Mashup Studio…</main>,
-});
+import { lazy, startTransition, Suspense, useState } from "react";
+import StudioLoader from "../components/StudioLoader";
+
+const Studio = lazy(() => import("../components/Studio"));
+
+export default function Page() {
+  const [ready, setReady] = useState(false);
+
+  function openStudio() {
+    // Keep the mounted drummer visible while the studio chunk finishes loading.
+    startTransition(() => setReady(true));
+  }
+
+  return (
+    <Suspense fallback={null}>
+      {ready ? <Studio /> : <StudioLoader onFinish={openStudio} />}
+    </Suspense>
+  );
+}

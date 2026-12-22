@@ -5,6 +5,7 @@ import {
   Drum,
   Zap,
   Keyboard,
+  Menu,
   Settings,
   CircleHelp,
   X,
@@ -152,6 +153,26 @@ function Shortcuts({ s }) {
   );
 }
 export default function Page() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggle = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    function dismiss(event) {
+      if (!event.target.closest("nav")) setMenuOpen(false);
+    }
+    function escape(event) {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      setMenuOpen(false);
+      menuToggle.current.focus();
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape, true);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape, true);
+    };
+  }, [menuOpen]);
   const [s] = useState(createStudio),
     [, draw] = useReducer((n) => n + 1, 0);
   const modal = useRef(),
@@ -216,44 +237,65 @@ export default function Page() {
             <small>Mix. Beat. Create.</small>
           </div>
           <div className="grow" />
-          <div className="row links">
-            <a href="#studio">
-              <SlidersHorizontal />
-              Studio
-            </a>
-            <a href="#auto">
-              <Mic />
-              Auto Beat
-            </a>
-            <a href="#beats">
-              <Grid3X3 />
-              Sequencer
-            </a>
-            <a href="#drums">
-              <Drum />
-              Drum Kit
-            </a>
-            <a href="#fx">
-              <Zap />
-              Sound FX
-            </a>
-            <a href="#processing">
-              <SlidersVertical />
-              Audio
-            </a>
-          </div>
-          <div className="row tools">
-            <Btn
-              icon={Keyboard}
-              label="Keyboard Shortcuts"
-              onClick={() => show("Keyboard Shortcuts")}
-            />
-            <Btn
-              icon={Settings}
-              label="Settings"
-              onClick={() => show("Settings")}
-            />
-            <Btn icon={CircleHelp} label="Help" onClick={() => show("Help")} />
+          <button
+            ref={menuToggle}
+            className="menuToggle"
+            aria-expanded={menuOpen}
+            aria-controls="studioMenu"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X /> : <Menu />}
+            {menuOpen ? "Close" : "Menu"}
+          </button>
+          <div
+            id="studioMenu"
+            onClick={(event) => {
+              if (event.target.closest("a, button")) setMenuOpen(false);
+            }}
+          >
+            <div className="row links">
+              <a href="#studio">
+                <SlidersHorizontal />
+                Studio
+              </a>
+              <a href="#auto">
+                <Mic />
+                Auto Beat
+              </a>
+              <a href="#beats">
+                <Grid3X3 />
+                Sequencer
+              </a>
+              <a href="#drums">
+                <Drum />
+                Drum Kit
+              </a>
+              <a href="#fx">
+                <Zap />
+                Sound FX
+              </a>
+              <a href="#processing">
+                <SlidersVertical />
+                Audio
+              </a>
+            </div>
+            <div className="row tools">
+              <Btn
+                icon={Keyboard}
+                label="Keyboard Shortcuts"
+                onClick={() => show("Keyboard Shortcuts")}
+              />
+              <Btn
+                icon={Settings}
+                label="Settings"
+                onClick={() => show("Settings")}
+              />
+              <Btn
+                icon={CircleHelp}
+                label="Help"
+                onClick={() => show("Help")}
+              />
+            </div>
           </div>
         </nav>
       </header>

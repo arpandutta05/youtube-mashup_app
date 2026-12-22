@@ -47,7 +47,7 @@ export default function AutoBeat({ s }) {
               : "Detect & play"}
         </Btn>
       </div>
-      <div className="row wrap mt-3">
+      <div className="row wrap localTrack">
         <input
           hidden
           ref={picker}
@@ -73,7 +73,6 @@ export default function AutoBeat({ s }) {
           controls
           controlsList="nodownload"
           ref={el}
-          className="max-w-full h-10"
           onPlay={() => {
             a.start();
             if (a.following || a.listening) a.endAuto();
@@ -84,6 +83,8 @@ export default function AutoBeat({ s }) {
           onRateChange={() => a.local.reset()}
           onPause={() => a.local?.reset()}
         />
+      </div>
+      <div className="row wrap trackOptions">
         <label>
           <input
             type="checkbox"
